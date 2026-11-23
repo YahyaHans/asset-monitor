@@ -187,7 +187,7 @@
 
         .metrics-grid { 
             display: grid; 
-            grid-template-columns: repeat(3, 1fr); 
+            grid-template-columns: repeat(2, 1fr); 
             gap: 10px; 
             margin-bottom: 14px; 
         }
@@ -449,6 +449,11 @@
                 <div class="metric-value tabular-num" id="total-change-val">¥--.--</div>
                 <div class="metric-sub tabular-num" id="total-change-pct-sub">--%</div>
             </div>
+            <div class="metric-box">
+                <div class="metric-label">可售出资产当日盈亏</div>
+                <div class="metric-value tabular-num" id="tradable-change-val">¥--.--</div>
+                <div class="metric-sub tabular-num" id="tradable-change-pct-sub">--%</div>
+            </div>
         </div>
 
         <div class="breakdown-bar" id="breakdown-bar">
@@ -480,7 +485,7 @@
             { id: 'sh603259', tcCode: 'sh603259', emId: '1.603259', name: '药明康德', market: '沪市A股', currency: '￥', shares: 8000, tradableShares: 8000, lockedShares: 0, fx: 1 },
             { id: 'hk02269', tcCode: 'hk02269', emId: '116.02269', name: '药明生物', market: '港股主板', currency: 'HK$', shares: 6500, tradableShares: 6500, lockedShares: 0, fx: 0.85 },
             { id: 'hk03696', tcCode: 'hk03696', emId: '116.03696', name: '英矽智能', market: '港股主板', currency: 'HK$', shares: 4000, tradableShares: 4000, lockedShares: 0, fx: 0.85 },
-            { id: 'usPDD', tcCode: 'usPDD', emId: '105.PDD', name: '拼多多', market: '纳斯达克', currency: '$', shares: 1313, tradableShares: 306, lockedShares: 1007, fx: 6.67 }
+            { id: 'usPDD', tcCode: 'usPDD', emId: '105.PDD', name: '拼多多', market: '纳斯达克', currency: '$', shares: 1313, tradableShares: 306, lockedShares: 1007, fx: 6.68 }
         ];
 
         const charts = {};
@@ -697,6 +702,7 @@
             let totalAssetsRMB = 0;
             let tradableAssetsRMB = 0;
             let totalDailyPnlRMB = 0;
+            let tradableDailyPnlRMB = 0;
             let breakdownHtml = '';
 
             stockConfigs.forEach(stock => {
@@ -706,10 +712,12 @@
                 const valRMB = data.current * stock.shares * stock.fx;
                 const tradableValRMB = data.current * stock.tradableShares * stock.fx;
                 const pnlRMB = data.changeAmt * stock.shares * stock.fx;
+                const tradablePnlRMB = data.changeAmt * stock.tradableShares * stock.fx;
 
                 totalAssetsRMB += valRMB;
                 tradableAssetsRMB += tradableValRMB;
                 totalDailyPnlRMB += pnlRMB;
+                tradableDailyPnlRMB += tradablePnlRMB;
 
                 const pnlSign = pnlRMB > 0 ? '+' : '';
                 const pnlClass = pnlRMB > 0 ? 'up' : pnlRMB < 0 ? 'down' : '';
@@ -741,6 +749,17 @@
                 totalPnlEl.className = 'metric-value tabular-num ' + (totalDailyPnlRMB > 0 ? 'up' : totalDailyPnlRMB < 0 ? 'down' : '');
                 
                 document.getElementById('total-change-pct-sub').innerHTML = `变动: <span class="${totalDailyPnlRMB > 0 ? 'up' : totalDailyPnlRMB < 0 ? 'down' : ''}">${totalPnlSign}${totalPnlPct.toFixed(2)}%</span>`;
+
+                const tradablePnlSign = tradableDailyPnlRMB > 0 ? '+' : '';
+                const tradablePnlPct = tradableAssetsRMB - tradableDailyPnlRMB !== 0
+                    ? (tradableDailyPnlRMB / (tradableAssetsRMB - tradableDailyPnlRMB)) * 100
+                    : 0;
+                const tradablePnlEl = document.getElementById('tradable-change-val');
+                tradablePnlEl.innerText = `${tradablePnlSign}¥${tradableDailyPnlRMB.toLocaleString('zh-CN', {maximumFractionDigits: 2})}`;
+                tradablePnlEl.className = 'metric-value tabular-num ' + (tradableDailyPnlRMB > 0 ? 'up' : tradableDailyPnlRMB < 0 ? 'down' : '');
+
+                document.getElementById('tradable-change-pct-sub').innerHTML = `变动: <span class="${tradableDailyPnlRMB > 0 ? 'up' : tradableDailyPnlRMB < 0 ? 'down' : ''}">${tradablePnlSign}${tradablePnlPct.toFixed(2)}%</span>`;
+
                 document.getElementById('breakdown-bar').innerHTML = breakdownHtml;
             }
         }

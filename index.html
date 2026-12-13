@@ -24,10 +24,10 @@
   --r:20px; --r-sm:10px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:calc(87px + env(safe-area-inset-top))}
 body{
-  font-family:var(--sans);color:var(--t1);min-height:100vh;background:var(--bg);
-  padding-bottom:calc(56px + env(safe-area-inset-bottom));
+  font-family:var(--sans);color:var(--t1);min-height:100vh;min-height:100svh;background:var(--bg);
+  padding-bottom:calc(56px + env(safe-area-inset-bottom));overflow-x:clip;
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
   -webkit-tap-highlight-color:transparent;font-synthesis:none;
 }
@@ -40,9 +40,12 @@ a{color:var(--blue)}
 .up{color:var(--up)} .down{color:var(--dn)} .flat{color:var(--t2)}
 
 /* ---------- 顶栏 ---------- */
-.topbar{position:sticky;top:0;z-index:40;background:rgba(0,0,0,.72);
-  backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
-  border-bottom:1px solid rgba(84,84,88,.45)}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(0,0,0,.86);
+  padding-top:env(safe-area-inset-top);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:1px solid rgba(84,84,88,.45);
+  -webkit-transform:translateZ(0);transform:translateZ(0);isolation:isolate}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.topbar{background:#000}}
 .bar{max-width:760px;margin:0 auto;height:52px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .mark{display:none}
@@ -163,7 +166,7 @@ main{max-width:760px;margin:0 auto;padding:26px 20px 0;position:relative}
 .item + .item::before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--sep);pointer-events:none;z-index:2}
 .item.hl{background:rgba(255,255,255,.045)}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto auto 12px;align-items:center;gap:14px;
-  padding:14px 16px;width:100%;text-align:left;font:inherit;scroll-margin-top:96px;
+  padding:14px 16px;width:100%;text-align:left;font:inherit;scroll-margin-top:calc(96px + env(safe-area-inset-top));
   transition:background .2s ease;-webkit-tap-highlight-color:transparent}
 .row:hover{background:rgba(255,255,255,.035)}
 .item.open .row{background:rgba(255,255,255,.02)}
@@ -329,7 +332,7 @@ main{max-width:760px;margin:0 auto;padding:26px 20px 0;position:relative}
   <section class="holdings" id="holdings" aria-label="持仓明细"></section>
 
   <div class="foot">
-    作者：韩斌 Haker
+作者：韩斌 Haker
   </div>
 </main>
 
@@ -1095,6 +1098,9 @@ const ro=new ResizeObserver(list=>{
 
 /* ---------- 启动 ---------- */
 function init(){
+  try{ if('scrollRestoration' in history) history.scrollRestoration='manual'; }catch(e){}
+  const toTop=()=>{ document.documentElement.scrollTop=0; if(document.body) document.body.scrollTop=0; };
+  if(!location.hash){ toTop(); setTimeout(()=>{ if(!location.hash) toTop(); },0); }
   buildRows();
   buildAlloc();
   bindHover($('ov-plot'),$('ov-guide'),$('ov-tip'),(i)=>{
